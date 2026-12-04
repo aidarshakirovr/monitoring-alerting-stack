@@ -6,6 +6,16 @@
 
 Секретов, боевых адресов и доменов в git нет. Цели проб — `example.invalid`. Пароли — Ansible Vault или файлы в `docker/secrets/`, каталог в `.gitignore`.
 
+## Как выглядит стек
+
+![Дашборд Grafana](docs/screenshots/grafana-dashboard.webp)
+
+![Targets Prometheus, node и blackbox в состоянии up](docs/screenshots/prometheus-targets.webp)
+
+![ExporterDown в состоянии FIRING](docs/screenshots/prometheus-exporterdown-firing.webp)
+
+![ExporterDown в Alertmanager](docs/screenshots/alertmanager-exporterdown.webp)
+
 ## Схема
 
 ```mermaid
@@ -123,13 +133,6 @@ Grafana открывается, дашборд «Мониторинг и без�
 
 Пакет внешнего клиента к опубликованному порту при выключенном userland-proxy идёт через DNAT в FORWARD, то есть в `DOCKER-USER`. Это проверено. dockerd запущен с `--userland-proxy=false`, прокси слушал `10.88.0.1`, клиент был в отдельном netns с адресом `10.88.0.2`. Пока allow был только `127.0.0.0/8`, `curl` к `https://10.88.0.1:8443/healthz` оборвался по таймауту, а счётчик DROP с `ctorigdst 10.88.0.1` и `ctorigdstport 8443` в `MONITORING-PROXY-FWD` вырос с 0 до 3. После добавления `10.88.0.0/24` тот же запрос получил 200, счётчик RETURN этого источника стал 10. Счётчики INPUT на этом прогоне остались 0. Затем bind возвращён на `127.0.0.1`, userland-proxy снова включён. На первом прогоне, с docker-proxy и bind `127.0.0.1`, пакеты loopback считались в INPUT (`mon-in-allow` 6, 5 и 4), а `--ctorigdstport` оставался 0. IPv6 по-прежнему без тестовых пакетов. Код скрипта менять не пришлось.
 
-![Дашборд Grafana](docs/screenshots/grafana-dashboard.webp)
-
-![Targets Prometheus, node и blackbox в состоянии up](docs/screenshots/prometheus-targets.webp)
-
-![ExporterDown в состоянии FIRING](docs/screenshots/prometheus-exporterdown-firing.webp)
-
-![ExporterDown в Alertmanager](docs/screenshots/alertmanager-exporterdown.webp)
 
 ## Документы
 
